@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI WorkSpace | Нейросети для фриланса</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+background: #0a0a0a;
+color: #e0e0e0;
+transition: all 0.3s;
+}
+
+body.light {
+background: #f5f5f5;
+color: #1a1a1a;
+}
+
+/* Header */
+.header {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+padding: 1rem 2rem;
+position: sticky;
+top: 0;
+z-index: 100;
+box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+.header-content {
+max-width: 1400px;
+margin: 0 auto;
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 1rem;
+}
+
+.logo {
+font-size: 1.5rem;
+font-weight: bold;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+}
+
+.theme-toggle {
+background: rgba(255,255,255,0.2);
+border: none;
+padding: 0.5rem 1rem;
+border-radius: 2rem;
+color: white;
+cursor: pointer;
+font-weight: bold;
+}
+
+/* Container */
+.container {
+max-width: 1400px;
+margin: 0 auto;
+padding: 2rem;
+}
+
+/* Stats Grid */
+.stats-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+gap: 1.5rem;
+margin-bottom: 2rem;
+}
+
+.stat-card {
+background: rgba(255,255,255,0.05);
+backdrop-filter: blur(10px);
+border-radius: 1rem;
+padding: 1.5rem;
+border: 1px solid rgba(255,255,255,0.1);
+transition: transform 0.2s;
+}
+
+body.light .stat-card {
+background: white;
+border-color: #ddd;
+box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.stat-card:hover {
+transform: translateY(-5px);
+}
+
+.stat-value {
+font-size: 2.5rem;
+font-weight: bold;
+background: linear-gradient(135deg, #667eea, #764ba2);
+-webkit-background-clip: text;
+background-clip: text;
+color: transparent;
+}
+
+/* Main Grid */
+.main-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+gap: 1.5rem;
+margin-bottom: 2rem;
+}
+
+.card {
+background: rgba(255,255,255,0.05);
+backdrop-filter: blur(10px);
+border-radius: 1rem;
+padding: 1.5rem;
+border: 1px solid rgba(255,255,255,0.1);
+}
+
+body.light .card {
+background: white;
+border-color: #ddd;
+}
+
+.card h3 {
+margin-bottom: 1rem;
+font-size: 1.3rem;
+}
+
+/* AI Generator */
+.ai-input {
+width: 100%;
+padding: 0.75rem;
+border-radius: 0.5rem;
+border: 1px solid #333;
+background: #1a1a1a;
+color: white;
+margin-bottom: 1rem;
+font-size: 1rem;
+}
+
+body.light .ai-input {
+background: #f9f9f9;
+border-color: #ccc;
+color: #1a1a1a;
+}
+
+textarea.ai-input {
+min-height: 100px;
+resize: vertical;
+}
+
+.btn {
+background: linear-gradient(135deg, #667eea, #764ba2);
+border: none;
+padding: 0.75rem 1.5rem;
+border-radius: 0.5rem;
+color: white;
+font-weight: bold;
+cursor: pointer;
+transition: opacity 0.2s;
+width: 100%;
+}
+
+.btn:hover {
+opacity: 0.9;
+}
+
+.ai-output {
+margin-top: 1rem;
+padding: 1rem;
+background: rgba(0,0,0,0.3);
+border-radius: 0.5rem;
+min-height: 100px;
+}
+
+body.light .ai-output {
+background: #f0f0f0;
+}
+
+/* Tasks */
+.task-list {
+list-style: none;
+margin-top: 1rem;
+}
+
+.task-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 0.75rem;
+margin: 0.5rem 0;
+background: rgba(255,255,255,0.03);
+border-radius: 0.5rem;
+cursor: pointer;
+transition: background 0.2s;
+}
+
+body.light .task-item {
+background: #f0f0f0;
+}
+
+.task-item:hover {
+background: rgba(255,255,255,0.1);
+}
+
+.task-item.completed {
+text-decoration: line-through;
+opacity: 0.5;
+}
+
+.delete-task {
+background: #dc2626;
+border: none;
+padding: 0.25rem 0.5rem;
+border-radius: 0.25rem;
+color: white;
+cursor: pointer;
+font-size: 0.75rem;
+}
+
+/* Chart */
+canvas {
+max-height: 200px;
+width: 100%;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+.container {
+padding: 1rem;
+}
+.main-grid {
+grid-template-columns: 1fr;
+}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="header">
+<div class="header-content">
+<div class="logo">
+🤖 AI WorkSpace
+</div>
+<button class="theme-toggle" onclick="toggleTheme()">🌓 Тёмная/Светлая</button>
+</div>
+</div>
+
+<div class="container">
+<!-- Статистика -->
+<div class="stats-grid">
+<div class="stat-card">
+<h4>💰 Заработано (симуляция)</h4>
+<div class="stat-value" id="earnings">0 ₽</div>
+<small>+1250 ₽ сегодня</small>
+</div>
+<div class="stat-card">
+<h4>✅ Выполнено заказов</h4>
+<div class="stat-value" id="completedOrders">0</div>
+<small>цель на неделю: 10</small>
+</div>
+<div class="stat-card">
+<h4>⚡ Активные задачи</h4>
+<div class="stat-value" id="activeTasks">0</div>
+<small>в работе</small>
+</div>
+<div class="stat-card">
+<h4>🎯 Рейтинг</h4>
+<div class="stat-value" id="rating">5.0</div>
+<small>★ из 5</small>
+</div>
+</div>
+
+<!-- Основные функции -->
+<div class="main-grid">
+<!-- Генератор контента ИИ -->
+<div class="card">
+<h3>🧠 Нейросеть: Генератор контента</h3>
+<textarea id="aiPrompt" class="ai-input" placeholder="Напишите запрос... Например: 'Напиши пост для Instagram про создание сайтов'"></textarea>
+<button class="btn" onclick="generateContent()">🚀 Сгенерировать</button>
+<div id="aiOutput" class="ai-output">
+Здесь появится результат...
+</div>
+</div>
+
+<!-- График доходов -->
+<div class="card">
+<h3>📈 График доходов (симуляция)</h3>
+<canvas id="earningsChart"></canvas>
+<button class="btn" style="margin-top: 1rem;" onclick="simulateWork()">💼 Симулировать работу (добавит +2000₽)</button>
+</div>
+
+<!-- Список задач -->
+<div class="card">
+<h3>📋 Менеджер задач</h3>
+<div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+<input type="text" id="newTask" class="ai-input" placeholder="Новая задача...">
+<button class="btn" style="width: auto;" onclick="addTask()">➕</button>
+</div>
+<ul id="taskList" class="task-list">
+<li class="task-item">Сделать сайт-визитку для клиента</li>
+<li class="task-item">Написать 5 постов в Telegram</li>
+<li class="task-item">Настроить рекламу</li>
+</ul>
+</div>
+</div>
+
+<!-- Дополнительная секция: База клиентов -->
+<div class="card" style="margin-top: 1rem;">
+<h3>👥 База клиентов (CRM)</h3>
+<div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+<input type="text" id="clientName" class="ai-input" placeholder="Имя клиента" style="flex: 1;">
+<input type="text" id="clientProject" class="ai-input" placeholder="Проект" style="flex: 1;">
+<button class="btn" style="width: auto;" onclick="addClient()">➕ Добавить</button>
+</div>
+<ul id="clientList" class="task-list"></ul>
+</div>
+</div>
+
+<script>
+// ========== ДАННЫЕ ==========
+let earnings = 0;
+let completedOrders = 0;
+let tasks = [
+{ text: "Сделать сайт-визитку для клиента", completed: false },
+{ text: "Написать 5 постов в Telegram", completed: false },
+{ text: "Настроить рекламу", completed: false }
+];
+let clients = [
+{ name: "Алексей", project: "Лендинг для стоматологии" },
+{ name: "Мария", project: "Интернет-магазин цветов" }
+];
+
+// ========== UI ОБНОВЛЕНИЯ ==========
+function updateStats() {
+document.getElementById('earnings').innerText = earnings.toLocaleString() + ' ₽';
+document.getElementById('completedOrders').innerText = completedOrders;
+const activeTasksCount = tasks.filter(t => !t.completed).length;
+document.getElementById('activeTasks').innerText = activeTasksCount;
+document.getElementById('rating').innerText = (5 - Math.floor(earnings / 50000)).toFixed(1);
+if(parseFloat(document.getElementById('rating').innerText) < 1) document.getElementById('rating').innerText = "5.0";
+}
+
+function renderTasks() {
+const container = document.getElementById('taskList');
+container.innerHTML = tasks.map((task, idx) => `
+<li class="task-item ${task.completed ? 'completed' : ''}" onclick="toggleTask(${idx})">
+<span>${task.text}</span>
+<button class="delete-task" onclick="event.stopPropagation(); deleteTask(${idx})">✖</button>
+</li>
+`).join('');
+updateStats();
+}
+
+function toggleTask(idx) {
+tasks[idx].completed = !tasks[idx].completed;
+if(tasks[idx].completed) {
+completedOrders++;
+earnings += 3000;
+updateStats();
+}
+renderTasks();
+}
+
+function deleteTask(idx) {
+tasks.splice(idx, 1);
+renderTasks();
+}
+
+function addTask() {
+const input = document.getElementById('newTask');
+if(input.value.trim()) {
+tasks.push({ text: input.value, completed: false });
+input.value = '';
+renderTasks();
+}
+}
+
+function renderClients() {
+const container = document.getElementById('clientList');
+container.innerHTML = clients.map(client => `
+<li class="task-item" style="justify-content: space-between;">
+<span><strong>${client.name}</strong> — ${client.project}</span>
+</li>
+`).join('');
+}
+
+function addClient() {
+const name = document.getElementById('clientName');
+const project = document.getElementById('clientProject');
+if(name.value.trim() && project.value.trim()) {
+clients.push({ name: name.value, project: project.value });
+name.value = '';
+project.value = '';
+renderClients();
+}
+}
+
+// ========== ИИ ГЕНЕРАЦИЯ (имитация) ==========
+function generateContent() {
+const prompt = document.getElementById('aiPrompt').value;
+const output = document.getElementById('aiOutput');
+if(!prompt) {
+output.innerHTML = "⚠️ Введите запрос для генерации";
+return;
+}
+output.innerHTML = "🔄 Нейросеть думает...";
+setTimeout(() => {
+const responses = [
+`✨ Вот готовый текст по запросу "${prompt}":\n\n🔥 Уникальное предложение! Создаю сайты под ключ с гарантией качества. Цены от 5000₽. Портфолио и отзывы по запросу. Пишите в Telegram @ivan_saitov`,
+`📝 Генерация завершена!\n\nЗаголовок: "Как заработать на создании сайтов"\nТекст: Используйте нейросети для ускорения работы...`,
+`🎯 Ваш контент готов:\n\nПост для соцсетей:\nХотите сайт за 24 часа? Я использую ИИ, чтобы сделать это быстро и дёшево. Примеры работ в профиле!`
+];
+output.innerHTML = responses[Math.floor(Math.random() * responses.length)];
+
+// Имитация: генерация добавляет +500₽ к доходу
+earnings += 500;
+updateStats();
+}, 1500);
+}
+
+// ========== ГРАФИК ==========
+let chart;
+let chartData = [15000, 23000, 18000, 29000, 34000, 42000, 38000];
+
+function initChart() {
+const ctx = document.getElementById('earningsChart').getContext('2d');
+chart = new Chart(ctx, {
+type: 'line',
+data: {
+labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+datasets: [{
+label: 'Доход за день (₽)',
+data: chartData,
+borderColor: '#667eea',
+backgroundColor: 'rgba(102, 126, 234, 0.1)',
+tension: 0.4,
+fill: true
+}]
+},
+options: {
+responsive: true,
+maintainAspectRatio: true,
+plugins: {
+legend: { labels: { color: document.body.classList.contains('light') ? '#1a1a1a' : '#e0e0e0' } }
+}
+}
+});
+}
+
+function simulateWork() {
+earnings += 2000;
+const today = new Date().getDay();
+chartData[today-1] += 2000;
+chart.data.datasets[0].data = chartData;
+chart.update();
+updateStats();
+
+// Эффект уведомления
+const btn = event.target;
+btn.textContent = '✅ +2000₽ добавлено!';
+setTimeout(() => btn.textContent = '💼 Симулировать работу (добавит +2000₽)', 2000);
+}
+
+// ========== ТЕМА ==========
+function toggleTheme() {
+document.body.classList.toggle('light');
+if(chart) {
+chart.options.plugins.legend.labels.color = document.body.classList.contains('light') ? '#1a1a1a' : '#e0e0e0';
+chart.update();
+}
+}
+
+// ========== ЗАГРУЗКА ==========
+function loadFromStorage() {
+const saved = localStorage.getItem('aiWorkspace');
+if(saved) {
+const data = JSON.parse(saved);
+earnings = data.earnings || 0;
+completedOrders = data.completedOrders || 0;
+tasks = data.tasks || tasks;
+clients = data.clients || clients;
+chartData = data.chartData || chartData;
+}
+}
+
+function saveToStorage() {
+localStorage.setItem('aiWorkspace', JSON.stringify({
+earnings, completedOrders, tasks, clients, chartData
+}));
+}
+
+setInterval(() => {
+saveToStorage();
+}, 5000);
+
+loadFromStorage();
+renderTasks();
+renderClients();
+updateStats();
+initChart();
+</script>
+</body>
+</html>
